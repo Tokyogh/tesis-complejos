@@ -16,6 +16,7 @@ Plataforma web para estimations de construcción de canchas, pistas y complejos 
 complejos/
 ├── run.py                  # Punto de entrada
 ├── iniciar.py              # Prepara dependencias e inicia la aplicación
+├── descargar_todo.py       # Instala dependencias y deja la BD lista en una PC nueva
 ├── requirements.txt
 ├── instance/
 │   └── database.db         # Base SQLite versionada (12 materiales de semilla)
@@ -53,7 +54,7 @@ En macOS o Linux:
 python3 iniciar.py
 ```
 
-El iniciador crea `.venv`, instala o actualiza las dependencias de `requirements.txt` cuando haga falta y arranca el sitio en `http://127.0.0.1:5000`. Requiere internet la primera vez para descargar dependencias y para cargar los recursos de Tailwind e imágenes. Flask crea las tablas, aplica las migraciones y siembra los materiales al iniciar. Detén el servidor con `Ctrl+C`.
+Si solo quieres descargar e instalar todo sin abrir el sitio, ejecuta `py descargar_todo.py` (o `python3 descargar_todo.py`). El iniciador crea `.venv`, instala o actualiza las dependencias de `requirements.txt` cuando haga falta y arranca el sitio en `http://127.0.0.1:5000`. Requiere internet la primera vez para descargar dependencias y para cargar los recursos de Tailwind e imágenes. Flask crea las tablas, aplica las migraciones y siembra los materiales al iniciar. Detén el servidor con `Ctrl+C`.
 
 ## Credenciales de prueba
 
@@ -66,7 +67,7 @@ Al iniciar la aplicación se crean (o restablecen) dos cuentas demostrativas y s
 
 El rol usuario agenda citas y consulta su historial; el rol administrador gestiona materiales, cuentas y solicitudes. La calculadora sigue siendo libre para visitantes.
 
-En `/admin/materiales`, el alta y la edición usan el mismo modal visual del catálogo público: se puede pegar la URL de una foto, su licencia y su fuente, y la vista previa se refleja de inmediato en `/materiales`. En `/contacto`, el teléfono es obligatorio y usa un selector de prefijo por país; se rechazan signos menos, longitudes incorrectas y correos sin formato válido.
+En `/admin/materiales`, el alta y la edición usan el mismo modal visual del catálogo público: puedes subir una foto desde tu computador o pegar una URL http(s), nunca ambas a la vez, además de registrar licencia y fuente; la vista previa se refleja de inmediato en `/materiales`. En `/contacto`, el teléfono es obligatorio y usa un selector de prefijo por país: la casilla queda vacía y el ejemplo aparece solo como placeholder, sin repetir el `+593`. Se rechazan signos menos, longitudes incorrectas y correos sin formato válido.
 
 ## Cuenta administrativa
 

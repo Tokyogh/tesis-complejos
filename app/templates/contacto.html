@@ -81,9 +81,9 @@
                             <option value="{{ pais.codigo }}" data-ejemplo="{{ pais.ejemplo }}" data-digitos="{{ pais.digitos }}" data-inicios="{{ pais.inicios|join(',') }}" {% if formulario.prefijo == pais.codigo %}selected{% endif %}>{{ pais.codigo }} {{ pais.pais }}</option>
                             {% endfor %}
                         </select>
-                        <input type="tel" id="telefono" name="telefono" value="{{ formulario.telefono }}" required inputmode="tel" pattern="[0-9() ]{7,15}" title="Solo números, espacios y paréntesis; sin signos menos" placeholder="{{ formulario.prefijo }} 9 1234 5678" data-placeholder="{{ formulario.prefijo }} 9 1234 5678" class="campo min-w-0 flex-1">
+                        <input type="tel" id="telefono" name="telefono" value="{{ formulario.telefono }}" required inputmode="tel" pattern="[0-9() ]{7,15}" title="Solo números, espacios y paréntesis; sin signos menos" placeholder="9 1234 5678" data-placeholder="9 1234 5678" class="campo min-w-0 flex-1">
                     </div>
-                    <p class="mt-1 text-[11px] text-slate-400">Elige el prefijo de tu país como en WhatsApp y escribe solo el número local.</p>
+                    <p class="mt-1 text-[11px] text-slate-400">Elige el prefijo de tu país y escribe solo el número local.</p>
                 </div>
                 <div>
                     <label for="fecha" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">Fecha preferida *</label>

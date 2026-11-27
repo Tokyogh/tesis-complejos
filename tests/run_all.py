@@ -34,6 +34,7 @@ JS = [
     "test_csv_dom.js",
     "test_modal_dom.js",
     "test_contacto_dom.js",
+    "test_admin_modal_dom.js",
 ]
 
 

@@ -13,9 +13,8 @@
 
     function actualizarPlaceholder() {
         const seleccion = opcion();
-        const codigo = prefijo.value || "+593";
         const ejemplo = (seleccion && seleccion.dataset.ejemplo) || "9 1234 5678";
-        telefono.placeholder = codigo + " " + ejemplo;
+        telefono.placeholder = ejemplo;
         validar();
     }
 

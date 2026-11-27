@@ -71,7 +71,8 @@ revisar("telefono +593", "+593 2 000 0000" in contacto)
 revisar("correo .ec", "contacto@polideportivos.ec" in contacto)
 revisar("direccion Quito", "Quito, Pichincha" in contacto)
 revisar("placeholder .ec", "@organizacion.ec" in contacto)
-revisar("telefono placeholder ecuadoreno", "+593 9 1234 5678" in contacto)
+revisar("telefono placeholder sin prefijo", "placeholder=\"9 1234 5678\"" in contacto)
+revisar("sin numero escrito por defecto", 'id="telefono" name="telefono" value=""' in contacto)
 
 with app.app_context():
     hormigon = Material.query.filter_by(clave="hormigon_premezclado").one()

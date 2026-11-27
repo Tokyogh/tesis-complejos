@@ -1,5 +1,9 @@
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+import os
+import uuid
+
+from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
 from sqlalchemy import func, or_
+from werkzeug.utils import secure_filename
 
 from .. import db
 from ..models import ESTADOS_SOLICITUD, Cita, Cotizacion, Material
@@ -11,6 +15,9 @@ admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 UNIDADES = ("m2", "m3", "ml", "unidad", "kg", "globo", "juego", "rollo")
 
 SECCIONES = {"cotizaciones", "citas", "materiales", "usuarios"}
+
+EXTENSIONES_IMAGEN = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
+TAMANO_MAXIMO_IMAGEN = 8 * 1024 * 1024
 
 
 def _numero(valor, defecto=0.0):
@@ -26,6 +33,23 @@ def _estado_valido(estado):
 
 def _texto(valor, largo=500):
     return (valor or "").strip()[:largo]
+
+
+def _guardar_imagen(archivo):
+    nombre = secure_filename(archivo.filename or "")
+    extension = os.path.splitext(nombre)[1].lower()
+    if extension not in EXTENSIONES_IMAGEN:
+        return None, "el archivo debe ser PNG, JPG, WEBP o GIF"
+    archivo.stream.seek(0, os.SEEK_END)
+    tamano = archivo.stream.tell()
+    archivo.stream.seek(0)
+    if tamano > TAMANO_MAXIMO_IMAGEN:
+        return None, "la imagen no puede superar 8 MB"
+    directorio = os.path.join(current_app.static_folder, "uploads")
+    os.makedirs(directorio, exist_ok=True)
+    nombre_guardado = f"{uuid.uuid4().hex}{extension}"
+    archivo.save(os.path.join(directorio, nombre_guardado))
+    return f"/static/uploads/{nombre_guardado}", None
 
 
 @admin_bp.route("")
@@ -162,6 +186,9 @@ def eliminar_material(identificador):
 
 
 def _guardar_material(material):
+    url_imagen = _texto(request.form.get("imagen_url"), 500)
+    archivo_imagen = request.files.get("imagen_archivo")
+    tiene_archivo = bool(archivo_imagen and (archivo_imagen.filename or "").strip())
     datos = {
         "nombre": _texto(request.form.get("nombre"), 120),
         "clave": _texto(request.form.get("clave"), 60).lower().replace(" ", "_"),
@@ -170,12 +197,25 @@ def _guardar_material(material):
         "precio": _numero(request.form.get("precio")),
         "merma": _numero(request.form.get("merma")),
         "descripcion": _texto(request.form.get("descripcion"), 600),
-        "imagen_url": _texto(request.form.get("imagen_url"), 500),
+        "imagen_url": url_imagen,
         "licencia": _texto(request.form.get("licencia"), 80),
         "fuente": _texto(request.form.get("fuente"), 120),
     }
 
     errores = {}
+    if tiene_archivo and url_imagen:
+        errores["imagen_url"] = "elige solo una opción: URL o archivo local"
+    elif tiene_archivo:
+        ruta, error_imagen = _guardar_imagen(archivo_imagen)
+        if error_imagen:
+            errores["imagen_archivo"] = error_imagen
+        else:
+            datos["imagen_url"] = ruta
+    elif url_imagen:
+        if not url_http_valida(url_imagen):
+            errores["imagen_url"] = "la imagen debe ser una URL http o https válida"
+    else:
+        datos["imagen_url"] = material.imagen_url if material else ""
     if len(datos["nombre"]) < 3:
         errores["nombre"] = "el nombre es obligatorio"
     if not datos["clave"]:
@@ -188,8 +228,6 @@ def _guardar_material(material):
         errores["precio"] = "el precio no puede ser negativo"
     if not 0 <= datos["merma"] <= 100:
         errores["merma"] = "la merma debe estar entre 0 y 100%"
-    if datos["imagen_url"] and not url_http_valida(datos["imagen_url"]):
-        errores["imagen_url"] = "la imagen debe ser una URL http o https válida"
 
     if not errores and datos["nombre"] != (material.nombre if material else None):
         repetido = Material.query.filter(

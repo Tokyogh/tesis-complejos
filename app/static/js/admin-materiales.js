@@ -22,6 +22,7 @@
         precio: document.getElementById("nuevo-precio"),
         merma: document.getElementById("nuevo-merma"),
         imagenUrl: document.getElementById("nuevo-imagen-url"),
+        imagenArchivo: document.getElementById("nuevo-imagen-archivo"),
         licencia: document.getElementById("nuevo-licencia"),
         fuente: document.getElementById("nuevo-fuente"),
         descripcion: document.getElementById("nuevo-descripcion"),
@@ -41,9 +42,24 @@
     let estaAbierto = false;
     let ultimoDisparador = null;
     let editando = false;
+    let imagenInicial = "";
+    let urlInicial = "";
+    let imagenPrevia = "";
+    let objetoImagen = null;
 
     function dato(valor, defecto) {
         return valor === undefined || valor === null || valor === "" ? defecto : valor;
+    }
+
+    function aplicarExclusividad() {
+        const tieneArchivo = Boolean(campos.imagenArchivo && campos.imagenArchivo.files && campos.imagenArchivo.files.length);
+        const tieneUrl = Boolean((campos.imagenUrl.value || "").trim());
+        if (campos.imagenUrl) {
+            campos.imagenUrl.disabled = tieneArchivo;
+        }
+        if (campos.imagenArchivo) {
+            campos.imagenArchivo.disabled = tieneUrl;
+        }
     }
 
     function actualizarVista() {
@@ -51,8 +67,9 @@
             campos.imagenUrl.setCustomValidity("");
         }
         const url = (campos.imagenUrl.value || "").trim();
-        if (url) {
-            vista.imagen.src = url;
+        const origen = url || imagenPrevia;
+        if (origen) {
+            vista.imagen.src = origen;
             vista.imagen.alt = campos.nombre.value || "Material del catálogo";
             vista.imagen.classList.remove("hidden");
             vista.vacia.classList.add("hidden");
@@ -75,7 +92,18 @@
         campos.categoria.value = dato(datos.categoria, "");
         campos.precio.value = dato(datos.precio, "0");
         campos.merma.value = dato(datos.merma, "5");
-        campos.imagenUrl.value = dato(datos.imagen, "");
+        if (objetoImagen && typeof URL.revokeObjectURL === "function") {
+            URL.revokeObjectURL(objetoImagen);
+        }
+        objetoImagen = null;
+        imagenInicial = dato(datos.imagen, "");
+        urlInicial = imagenInicial.indexOf("/static/uploads/") === 0 ? "" : imagenInicial;
+        imagenPrevia = imagenInicial;
+        campos.imagenUrl.value = urlInicial;
+        if (campos.imagenArchivo) {
+            campos.imagenArchivo.value = "";
+        }
+        aplicarExclusividad();
         campos.licencia.value = dato(datos.licencia, "");
         campos.fuente.value = dato(datos.fuente, "");
         campos.descripcion.value = dato(datos.descripcion, "");
@@ -154,6 +182,9 @@
     });
 
     Object.keys(campos).forEach(function (clave) {
+        if (clave === "imagenArchivo") {
+            return;
+        }
         if (campos[clave]) {
             campos[clave].addEventListener("input", actualizarVista);
             if (campos[clave].tagName === "SELECT") {
@@ -162,9 +193,50 @@
         }
     });
 
+    if (campos.imagenUrl) {
+        campos.imagenUrl.addEventListener("input", function () {
+            if (campos.imagenArchivo) {
+                campos.imagenArchivo.value = "";
+            }
+            if (objetoImagen && typeof URL.revokeObjectURL === "function") {
+                URL.revokeObjectURL(objetoImagen);
+            }
+            objetoImagen = null;
+            imagenPrevia = "";
+            aplicarExclusividad();
+            actualizarVista();
+        });
+    }
+
+    if (campos.imagenArchivo) {
+        campos.imagenArchivo.addEventListener("change", function () {
+            const archivo = campos.imagenArchivo.files && campos.imagenArchivo.files[0];
+            if (archivo) {
+                campos.imagenUrl.value = "";
+                if (objetoImagen && typeof URL.revokeObjectURL === "function") {
+                    URL.revokeObjectURL(objetoImagen);
+                }
+                objetoImagen = typeof URL.createObjectURL === "function" ? URL.createObjectURL(archivo) : "";
+                imagenPrevia = objetoImagen;
+            } else {
+                campos.imagenUrl.value = urlInicial;
+                imagenPrevia = imagenInicial;
+            }
+            aplicarExclusividad();
+            actualizarVista();
+        });
+    }
+
     if (formulario) {
         formulario.addEventListener("submit", function (evento) {
             const url = (campos.imagenUrl.value || "").trim();
+            const archivo = campos.imagenArchivo && campos.imagenArchivo.files && campos.imagenArchivo.files[0];
+            if (url && archivo) {
+                evento.preventDefault();
+                campos.imagenUrl.setCustomValidity("Elige solo una opción: URL o archivo local.");
+                campos.imagenUrl.reportValidity();
+                return;
+            }
             if (url && !/^https?:\/\//i.test(url)) {
                 evento.preventDefault();
                 campos.imagenUrl.setCustomValidity("La imagen debe empezar con http:// o https://.");

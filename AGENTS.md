@@ -110,7 +110,7 @@ sistema_polideportivo/
 * **Fase 5: Contacto, Roles y Agendamiento**
 * `contacto.html` y `contact_routes.py` guardan citas en SQLite.
 * Las citas requieren sesión con rol `usuario`; el administrador es redirigido al login.
-* Teléfono obligatorio con selector de prefijo tipo WhatsApp (+593 por defecto, +56, +57, +51, +54, +591, +55, +52, +34, +1).
+* Teléfono obligatorio con selector de prefijo internacional (+593 por defecto, +56, +57, +51, +54, +591, +55, +52, +34, +1).
 * Se normaliza el número a formato internacional, se rechazan signos menos y longitudes incorrectas.
 * Correo validado con `@`, dominio, TLD y etiquetas sin puntos dobles.
 
@@ -118,14 +118,15 @@ sistema_polideportivo/
 * **Fase 6: Gestor Visual de Materiales (Admin)**
 * `admin_materiales.html` usa el mismo patrón visual del modal público, pero con campos editables.
 * Alta y edición comparten `#modal-nuevo-material`; cada tarjeta tiene `data-editar-material`.
-* El formulario incluye vista previa de imagen, URL http(s), licencia y fuente.
+* El formulario incluye vista previa de imagen, foto local o URL http(s) de forma excluyente, licencia y fuente.
 * `_guardar_material` persiste `imagen_url`, `licencia` y `fuente`; el catálogo público prioriza esos valores sobre el mapa referencial.
 
 
 * **Fase 7: Credenciales de Prueba y Verificación**
 * Usuarios demo idempotentes visibles en `/login` y comando `flask --app run.py crear-usuarios-prueba`.
+* Instalación en equipos nuevos con `python descargar_todo.py` y arranque con `python iniciar.py`.
 * CSRF activo en ejecución normal; desactivado solo dentro de `app.testing`.
-* Batería completa: `python tests/run_all.py --servidor` (7 suites Python y 4 suites DOM/JS).
+* Batería completa: `python tests/run_all.py --servidor` (7 suites Python y 5 suites DOM/JS).
 * Entrega versionada con commit `actualizacion`.
 
 ---

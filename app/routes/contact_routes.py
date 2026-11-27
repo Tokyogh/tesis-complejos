@@ -46,7 +46,7 @@ def contacto():
         "nombre": current_user.nombre if current_user.is_authenticated else "",
         "correo": current_user.correo if current_user.is_authenticated else "",
         "prefijo": prefijo_actual,
-        "telefono": telefono_actual,
+        "telefono": "",
         "fecha": date.today().isoformat(),
         "tipo": TIPOS_SERVICIO[0],
         "mensaje": "",

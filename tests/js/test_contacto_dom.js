@@ -28,10 +28,12 @@ function revisar(nombre, condicion, detalle = "") {
     const telefono = window.document.getElementById("telefono");
     revisar("selector de prefijo presente", !!prefijo && prefijo.options.length >= 10);
     revisar("telefono obligatorio", telefono.hasAttribute("required"));
+    revisar("sin numero precargado", telefono.value === "", `-> ${telefono.value}`);
+    revisar("placeholder sin prefijo", telefono.placeholder === "9 1234 5678", `-> ${telefono.placeholder}`);
 
     prefijo.value = "+56";
     prefijo.dispatchEvent(new window.Event("change", { bubbles: true }));
-    revisar("placeholder sigue al pais", telefono.placeholder.startsWith("+56"), `-> ${telefono.placeholder}`);
+    revisar("placeholder sigue al pais", telefono.placeholder === "9 1234 5678", `-> ${telefono.placeholder}`);
 
     telefono.value = "-56 9 1234 5678";
     telefono.dispatchEvent(new window.Event("input", { bubbles: true }));

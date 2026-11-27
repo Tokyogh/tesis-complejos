@@ -1,3 +1,4 @@
+import io
 from datetime import date
 
 from util import componentes_de_prueba, crear_app_de_pruebas
@@ -152,6 +153,44 @@ revisar("foto visible en catalogo publico", "https://example.com/malla.jpg" in h
 with app.app_context():
     material_foto = Material.query.filter_by(clave="malla_foto_prueba").first()
     revisar("imagen persistida", material_foto is not None and material_foto.imagen_url == "https://example.com/malla.jpg")
+
+archivo_png = io.BytesIO(b"\x89PNG\r\n\x1a\n" + b"0" * 32)
+respuesta = admin_cliente.post("/admin/materiales", data={
+    "nombre": "Malla con foto local de prueba",
+    "clave": "foto_local_prueba",
+    "unidad": "m2",
+    "categoria": "Pruebas",
+    "precio": "14",
+    "merma": "5",
+    "descripcion": "Foto subida desde el computador.",
+    "imagen_archivo": (archivo_png, "foto_local.png"),
+    "licencia": "Uso propio",
+    "fuente": "Prueba local",
+}, content_type="multipart/form-data", follow_redirects=True)
+revisar("admin sube foto local", "Material agregado al catálogo" in texto(respuesta))
+with app.app_context():
+    material_local = Material.query.filter_by(clave="foto_local_prueba").first()
+    ruta_local = material_local.imagen_url if material_local else ""
+    revisar("foto local persistida", ruta_local.startswith("/static/uploads/"), f"-> {ruta_local}")
+revisar("foto local servida", bool(ruta_local) and cliente.get(ruta_local).status_code == 200)
+
+archivo_doble = io.BytesIO(b"\x89PNG\r\n\x1a\n" + b"1" * 32)
+respuesta = admin_cliente.post("/admin/materiales", data={
+    "nombre": "Material con dos imagenes",
+    "clave": "foto_doble_prueba",
+    "unidad": "m2",
+    "categoria": "Pruebas",
+    "precio": "10",
+    "merma": "5",
+    "descripcion": "No debe guardarse.",
+    "imagen_url": "https://example.com/doble.jpg",
+    "imagen_archivo": (archivo_doble, "doble.png"),
+    "licencia": "CC0",
+    "fuente": "Prueba",
+}, content_type="multipart/form-data", follow_redirects=True)
+revisar("url y archivo local no se combinan", "elige solo una opción" in texto(respuesta))
+with app.app_context():
+    revisar("material dual no persistido", Material.query.filter_by(clave="foto_doble_prueba").first() is None)
 
 print()
 print("=== 6. CITAS SOLO CON ROL USUARIO ===")
