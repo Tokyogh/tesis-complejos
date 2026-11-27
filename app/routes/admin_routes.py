@@ -4,6 +4,7 @@ from sqlalchemy import func, or_
 from .. import db
 from ..models import ESTADOS_SOLICITUD, Cita, Cotizacion, Material
 from ..security import admin_required
+from ..validacion import url_http_valida
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
@@ -169,6 +170,9 @@ def _guardar_material(material):
         "precio": _numero(request.form.get("precio")),
         "merma": _numero(request.form.get("merma")),
         "descripcion": _texto(request.form.get("descripcion"), 600),
+        "imagen_url": _texto(request.form.get("imagen_url"), 500),
+        "licencia": _texto(request.form.get("licencia"), 80),
+        "fuente": _texto(request.form.get("fuente"), 120),
     }
 
     errores = {}
@@ -184,6 +188,8 @@ def _guardar_material(material):
         errores["precio"] = "el precio no puede ser negativo"
     if not 0 <= datos["merma"] <= 100:
         errores["merma"] = "la merma debe estar entre 0 y 100%"
+    if datos["imagen_url"] and not url_http_valida(datos["imagen_url"]):
+        errores["imagen_url"] = "la imagen debe ser una URL http o https válida"
 
     if not errores and datos["nombre"] != (material.nombre if material else None):
         repetido = Material.query.filter(
@@ -213,5 +219,8 @@ def _guardar_material(material):
     material.precio_referencial = round(datos["precio"], 2)
     material.merma_pct = round(datos["merma"], 2)
     material.descripcion = datos["descripcion"]
+    material.imagen_url = datos["imagen_url"]
+    material.licencia = datos["licencia"]
+    material.fuente = datos["fuente"]
     db.session.commit()
     return {}

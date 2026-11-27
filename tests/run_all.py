@@ -21,6 +21,7 @@ BASE = "http://127.0.0.1:5000"
 
 PYTHON = [
     "test_calculadora.py",
+    "test_validacion.py",
     "test_auth.py",
     "test_visual.py",
     "test_ecuador.py",
@@ -32,6 +33,7 @@ JS = [
     "test_precios_dom.js",
     "test_csv_dom.js",
     "test_modal_dom.js",
+    "test_contacto_dom.js",
 ]
 
 

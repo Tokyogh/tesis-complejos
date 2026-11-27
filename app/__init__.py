@@ -42,6 +42,8 @@ def create_app(test_config=None):
         CSRF_ENABLED=True,
         AUTO_CREATE_DB=True,
         AUTO_SEED=True,
+        AUTO_USUARIOS_PRUEBA=True,
+        MOSTRAR_CREDENCIALES_PRUEBA=True,
     )
 
     if test_config:
@@ -85,6 +87,12 @@ def create_app(test_config=None):
             with app.app_context():
                 seed_materiales()
 
+        if not app.testing and app.config.get("AUTO_USUARIOS_PRUEBA"):
+            from .usuarios_prueba import asegurar_usuarios_prueba
+
+            with app.app_context():
+                asegurar_usuarios_prueba()
+
     return app
 
 
@@ -109,11 +117,15 @@ def register_template_helpers(app):
     @app.context_processor
     def inject_contextos():
         from .models import ESTADOS_SOLICITUD
+        from .usuarios_prueba import USUARIOS_PRUEBA
 
         return {
             "anio_actual": datetime.now().year,
             "estados_solicitud": ESTADOS_SOLICITUD,
             "estilos_estado": ESTILOS_ESTADO,
+            "credenciales_prueba": USUARIOS_PRUEBA
+            if app.config.get("MOSTRAR_CREDENCIALES_PRUEBA", True)
+            else (),
         }
 
     @app.template_filter("usd")
@@ -187,6 +199,14 @@ def register_cli(app):
         db.session.commit()
         accion = "creada" if creado else "actualizada"
         click.echo(f"Cuenta de administracion {accion}: {usuario.correo}")
+
+    @app.cli.command("crear-usuarios-prueba")
+    def crear_usuarios_prueba():
+        """Crea o restablece las dos cuentas demostrativas (admin y usuario)."""
+        from .usuarios_prueba import asegurar_usuarios_prueba
+
+        total = asegurar_usuarios_prueba()
+        click.echo(f"Cuentas de prueba listas: {total}.")
 
 
 def register_error_handlers(app):

@@ -1,3 +1,5 @@
+from datetime import date
+
 from util import componentes_de_prueba, crear_app_de_pruebas
 
 from app.models import Cita, Cotizacion, Material
@@ -83,7 +85,7 @@ formulario = {
     "nombre": "Carlos Díaz",
     "correo": "carlos@municipal.cl",
     "telefono": "+56 9 1234 5678",
-    "fecha": "2026-11-20",
+    "fecha": date.today().isoformat(),
     "tipo": "Visita a obra",
     "mensaje": "Necesitamos revisar un polideportivo de 900 m2 en Rancagua.",
 }

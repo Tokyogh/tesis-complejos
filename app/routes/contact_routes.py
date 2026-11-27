@@ -1,4 +1,3 @@
-import re
 from datetime import date
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
@@ -6,11 +5,9 @@ from flask_login import current_user
 
 from .. import db
 from ..models import Cita
+from ..validacion import PAISES_TELEFONO, correo_valido, normalizar_telefono
 
 contact_bp = Blueprint("contact", __name__, url_prefix="/contacto")
-
-CORREO_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$")
-TELEFONO_RE = re.compile(r"^[0-9+\s()\-]{6,25}$")
 
 TIPOS_SERVICIO = [
     "Visita a obra",
@@ -37,10 +34,19 @@ def _es_valido(fecha_texto):
 
 @contact_bp.route("", methods=["GET", "POST"])
 def contacto():
+    telefono_actual = (current_user.telefono or "") if current_user.is_authenticated else ""
+    prefijo_actual = next(
+        (pais["codigo"] for pais in PAISES_TELEFONO if telefono_actual.startswith(pais["codigo"])),
+        "+593",
+    )
+    if telefono_actual.startswith(prefijo_actual):
+        telefono_actual = telefono_actual[len(prefijo_actual):].strip()
+
     formulario = {
         "nombre": current_user.nombre if current_user.is_authenticated else "",
         "correo": current_user.correo if current_user.is_authenticated else "",
-        "telefono": (current_user.telefono or "") if current_user.is_authenticated else "",
+        "prefijo": prefijo_actual,
+        "telefono": telefono_actual,
         "fecha": date.today().isoformat(),
         "tipo": TIPOS_SERVICIO[0],
         "mensaje": "",
@@ -48,8 +54,8 @@ def contacto():
     errores = []
 
     if request.method == "POST":
-        if not current_user.is_authenticated:
-            flash("Crea tu cuenta o inicia sesión para enviar tu solicitud de asesoría.", "aviso")
+        if not current_user.is_authenticated or current_user.rol != "usuario":
+            flash("Inicia sesión con una cuenta de usuario para agendar tu cita o asesoría.", "aviso")
             return redirect(url_for("auth.login", next=request.full_path))
 
         for campo in formulario:
@@ -57,10 +63,13 @@ def contacto():
 
         if not formulario["nombre"]:
             errores.append("El nombre es obligatorio.")
-        if not CORREO_RE.match(formulario["correo"]):
-            errores.append("Debes ingresar un correo electrónico válido.")
-        if formulario["telefono"] and not TELEFONO_RE.match(formulario["telefono"]):
-            errores.append("El teléfono solo puede contener números y los signos + ( ) -.")
+        if not correo_valido(formulario["correo"]):
+            errores.append("Debes ingresar un correo electrónico real, con @ y un dominio válido.")
+        numero, error_telefono = normalizar_telefono(formulario["telefono"], formulario.get("prefijo"))
+        if error_telefono:
+            errores.append(error_telefono)
+        else:
+            formulario["telefono"] = numero
         fecha = _es_valido(formulario["fecha"])
         if fecha is None:
             errores.append("La fecha de la visita no es válida.")
@@ -96,6 +105,7 @@ def contacto():
         errores=errores,
         tipos=TIPOS_SERVICIO,
         datos=DATOS_CONTACTO,
+        paises=PAISES_TELEFONO,
     )
 
 

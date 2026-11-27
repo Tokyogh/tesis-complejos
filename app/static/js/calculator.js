@@ -289,19 +289,78 @@
         });
     }
 
-    formulario.addEventListener("submit", function (evento) {
+    function limpiarTexto(id, limite) {
+        const campo = document.getElementById(id);
+        if (campo) {
+            campo.value = campo.value.replace(/[\x00-\x1f\x7f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, limite);
+        }
+    }
+
+    function validarEnvio(evento) {
+        ["proyecto", "solicitante", "correo"].forEach(function (id) {
+            limpiarTexto(id, id === "proyecto" ? 150 : id === "solicitante" ? 120 : 180);
+        });
+
+        let mensaje = "";
+        campos.forEach(function (campo) {
+            campo.setCustomValidity("");
+            const texto = campo.value.trim();
+            const etiqueta = campo.labels && campo.labels[0] ? campo.labels[0].textContent.trim() : campo.id;
+            if (!texto) {
+                mensaje = `El campo ${etiqueta} es obligatorio.`;
+            } else if (texto[0] === "-") {
+                mensaje = `${etiqueta} no puede ser negativo.`;
+            } else if (!/^\d+(?:\.\d+)?$/.test(texto)) {
+                mensaje = `${etiqueta} debe ser un número positivo, sin letras ni comas.`;
+            } else {
+                const numero = Number(texto);
+                if (campo.min !== "" && numero < Number(campo.min)) {
+                    mensaje = `${etiqueta} debe ser al menos ${campo.min}.`;
+                } else if (campo.max !== "" && numero > Number(campo.max)) {
+                    mensaje = `${etiqueta} no puede superar ${campo.max}.`;
+                }
+            }
+            if (mensaje) {
+                campo.setCustomValidity(mensaje);
+            }
+        });
+
+        const correo = document.getElementById("correo");
+        if (correo && correo.value && !/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(correo.value)) {
+            mensaje = "El correo debe ser válido y contener @ y dominio (ej. nombre@empresa.ec).";
+            correo.setCustomValidity(mensaje);
+        } else if (correo) {
+            correo.setCustomValidity("");
+        }
+
         const seleccion = checks.filter(function (check) {
             return check.checked;
         });
-        if (seleccion.length === 0) {
-            evento.preventDefault();
-            window.alert("Selecciona al menos un componente para realizar la estimación.");
+        if (!seleccion.length) {
+            mensaje = "Selecciona al menos un componente para realizar la estimación.";
         }
-    });
+
+        if (mensaje) {
+            evento.preventDefault();
+            window.alert(mensaje);
+        }
+    }
+
+    formulario.addEventListener("submit", validarEnvio);
 
     campos.forEach(function (campo) {
-        campo.addEventListener("input", actualizarMetricas);
+        campo.addEventListener("input", function () {
+            campo.setCustomValidity("");
+            actualizarMetricas();
+        });
     });
+
+    const correo = document.getElementById("correo");
+    if (correo) {
+        correo.addEventListener("input", function () {
+            correo.setCustomValidity("");
+        });
+    }
     checks.forEach(function (check) {
         check.addEventListener("change", actualizarMetricas);
     });

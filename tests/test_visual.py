@@ -1,3 +1,5 @@
+from datetime import date
+
 from util import crear_app_de_pruebas
 
 from app.models import Material
@@ -32,7 +34,7 @@ paginas = {
     "/": None,
     "/materiales": ["shadow-card", "bg-arcilla-50", "border-b-2", "modal-material", "tarjeta-material"],
     "/calculadora": ["campo", "marca-esquina", "componente-check"],
-    "/contacto": ["campo", "marca-esquina", "font-mono"],
+    "/contacto": ["campo", "marca-esquina", "font-mono", 'id="prefijo"'],
     "/no-existe": None,
 }
 
@@ -65,7 +67,7 @@ cliente.post("/registro", data={
 }, follow_redirects=True)
 respuesta = cliente.post("/contacto", data={
     "nombre": "Carlos Díaz", "correo": "carlos@municipal.cl", "telefono": "+56 9 1234 5678",
-    "fecha": "2026-11-20", "tipo": "Visita a obra",
+    "fecha": date.today().isoformat(), "tipo": "Visita a obra",
     "mensaje": "Necesitamos revisar un polideportivo de 900 m2 en Rancagua.",
 }, follow_redirects=True)
 html = respuesta.get_data(as_text=True)

@@ -27,7 +27,7 @@
             {% else %}
             <p class="flex items-start gap-2 leading-relaxed text-acero-900">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 shrink-0 mt-0.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.008v.008H12v-.008Z" /></svg>
-                <span>Puedes revisar el formulario, pero necesitas una cuenta gratuita para enviar la solicitud y seguirla desde tu historial.</span>
+                <span>Puedes revisar el formulario, pero necesitas una cuenta gratuita con rol usuario e iniciar sesión para agendar la cita y seguirla desde tu historial.</span>
             </p>
             <span class="flex shrink-0 gap-2">
                 <a href="{{ url_for('auth.login', next=request.full_path.rstrip('?')) }}" class="rounded-xl border border-acero-300 bg-white px-4 py-2.5 text-xs font-bold text-acero-800 transition hover:border-acero-500">Iniciar sesión</a>
@@ -74,8 +74,16 @@
                     <input type="email" id="correo" name="correo" value="{{ formulario.correo }}" required placeholder="nombre@organizacion.ec" class="campo">
                 </div>
                 <div>
-                    <label for="telefono" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">Teléfono</label>
-                    <input type="tel" id="telefono" name="telefono" value="{{ formulario.telefono }}" placeholder="+593 9 1234 5678" class="campo">
+                    <label for="telefono" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">Teléfono *</label>
+                    <div class="flex gap-2">
+                        <select id="prefijo" name="prefijo" aria-label="Prefijo del país" class="campo w-36 shrink-0 font-mono">
+                            {% for pais in paises %}
+                            <option value="{{ pais.codigo }}" data-ejemplo="{{ pais.ejemplo }}" data-digitos="{{ pais.digitos }}" data-inicios="{{ pais.inicios|join(',') }}" {% if formulario.prefijo == pais.codigo %}selected{% endif %}>{{ pais.codigo }} {{ pais.pais }}</option>
+                            {% endfor %}
+                        </select>
+                        <input type="tel" id="telefono" name="telefono" value="{{ formulario.telefono }}" required inputmode="tel" pattern="[0-9() ]{7,15}" title="Solo números, espacios y paréntesis; sin signos menos" placeholder="{{ formulario.prefijo }} 9 1234 5678" data-placeholder="{{ formulario.prefijo }} 9 1234 5678" class="campo min-w-0 flex-1">
+                    </div>
+                    <p class="mt-1 text-[11px] text-slate-400">Elige el prefijo de tu país como en WhatsApp y escribe solo el número local.</p>
                 </div>
                 <div>
                     <label for="fecha" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">Fecha preferida *</label>
@@ -168,4 +176,8 @@
         </div>
     </aside>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/contacto.js') }}"></script>
 {% endblock %}

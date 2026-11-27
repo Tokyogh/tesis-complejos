@@ -319,7 +319,7 @@ print("=== 10. GESTION DE MATERIALES ===")
 respuesta = admin.get("/admin/materiales")
 revisar("GET /admin/materiales", respuesta.status_code == 200)
 revisar("formulario de alta", 'action="/admin/materiales"' in respuesta.text)
-revisar("formularios de edicion", respuesta.text.count('name="precio"') >= 13, f"-> {respuesta.text.count('name=\"precio\"')}")
+revisar("botones de edicion en el modal", respuesta.text.count("data-editar-material") >= 12, f"-> {respuesta.text.count('data-editar-material')}")
 
 respuesta = admin.post(
     "/admin/materiales",

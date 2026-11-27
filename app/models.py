@@ -87,6 +87,9 @@ class Material(db.Model):
     precio_referencial = db.Column(db.Float, nullable=False, default=0.0)
     merma_pct = db.Column(db.Float, nullable=False, default=5.0)
     descripcion = db.Column(db.Text, nullable=False, default="")
+    imagen_url = db.Column(db.String(500), nullable=False, default="")
+    licencia = db.Column(db.String(80), nullable=False, default="")
+    fuente = db.Column(db.String(120), nullable=False, default="")
 
     __table_args__ = (db.CheckConstraint("precio_referencial >= 0", name="ck_material_precio_positivo"),)
 

@@ -1,22 +1,18 @@
-import re
-
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
 from .. import db
 from ..models import User
 from ..security import destino_seguro
+from ..validacion import correo_valido, normalizar_telefono
 
 auth_bp = Blueprint("auth", __name__)
-
-CORREO_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$")
-TELEFONO_RE = re.compile(r"^[0-9+\s()\-]{6,25}$")
 
 MINIMO_CLAVE = 8
 LONGITUD_MAXIMA = 300
 
 
-def _validar_registro(datos):
+def _validar_registro(datos, prefijo="+593"):
     errores = {}
 
     nombre = datos["nombre"]
@@ -26,7 +22,7 @@ def _validar_registro(datos):
         errores["nombre"] = "El nombre no puede superar los 120 caracteres."
 
     correo = datos["correo"]
-    if not CORREO_RE.match(correo):
+    if not correo_valido(correo):
         errores["correo"] = "Ingresa un correo electrónico válido."
     elif len(correo) > LONGITUD_MAXIMA:
         errores["correo"] = "El correo es demasiado largo."
@@ -34,8 +30,12 @@ def _validar_registro(datos):
         errores["correo"] = "Ya existe una cuenta registrada con ese correo."
 
     telefono = datos["telefono"]
-    if telefono and not TELEFONO_RE.match(telefono):
-        errores["telefono"] = "El teléfono solo admite números y los signos + ( ) -."
+    if telefono:
+        numero, error = normalizar_telefono(telefono, prefijo)
+        if error:
+            errores["telefono"] = error
+        else:
+            datos["telefono"] = numero
 
     organizacion = datos["organizacion"]
     if len(organizacion) > 120:
@@ -76,7 +76,7 @@ def registro():
             "clave_confirmacion": request.form.get("clave_confirmacion") or "",
             "acepto": bool(request.form.get("acepto")),
         }
-        errores = _validar_registro(datos)
+        errores = _validar_registro(datos, request.form.get("prefijo") or "+593")
 
         if not errores:
             usuario = User(

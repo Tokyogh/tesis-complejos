@@ -1,4 +1,5 @@
 from . import db
+from .imagenes import IMAGENES_MATERIALES
 from .models import Material
 
 MATERIALES_BASE = [
@@ -119,6 +120,13 @@ def seed_materiales(forzar=False):
     existentes = {material.clave: material for material in Material.query.all()}
 
     for datos in MATERIALES_BASE:
+        referencia = IMAGENES_MATERIALES.get(datos["clave"], {})
+        datos = {
+            **datos,
+            "imagen_url": referencia.get("url", ""),
+            "licencia": referencia.get("licencia", ""),
+            "fuente": referencia.get("fuente", ""),
+        }
         material = existentes.get(datos["clave"])
         if material is None:
             db.session.add(Material(**datos))

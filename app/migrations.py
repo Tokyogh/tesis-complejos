@@ -13,6 +13,11 @@ COLUMNAS_NUEVAS = {
         ("observaciones", "TEXT NOT NULL DEFAULT ''"),
         ("user_id", "INTEGER"),
     ],
+    "materiales": [
+        ("imagen_url", "VARCHAR(500) NOT NULL DEFAULT ''"),
+        ("licencia", "VARCHAR(80) NOT NULL DEFAULT ''"),
+        ("fuente", "VARCHAR(120) NOT NULL DEFAULT ''"),
+    ],
 }
 
 INDICES = [
@@ -24,7 +29,7 @@ INDICES = [
 
 
 def aplicar_migraciones():
-    """Agrega a las tablas ya existentes las columnas del esquema de autenticación."""
+    """Agrega columnas nuevas y sincroniza las imágenes referenciales del catálogo."""
     inspector = inspect(db.engine)
     existentes = set(inspector.get_table_names())
     aplicadas = []
@@ -39,6 +44,24 @@ def aplicar_migraciones():
             with db.engine.begin() as conexion:
                 conexion.execute(text(f"ALTER TABLE {tabla} ADD COLUMN {nombre} {definicion}"))
             aplicadas.append(f"{tabla}.{nombre}")
+
+    if "materiales" in existentes:
+        from .imagenes import IMAGENES_MATERIALES
+
+        with db.engine.begin() as conexion:
+            for clave, referencia in IMAGENES_MATERIALES.items():
+                conexion.execute(
+                    text(
+                        "UPDATE materiales SET imagen_url = :url, licencia = :licencia, fuente = :fuente "
+                        "WHERE clave = :clave AND (imagen_url IS NULL OR imagen_url = '')"
+                    ),
+                    {
+                        "url": referencia.get("url", ""),
+                        "licencia": referencia.get("licencia", ""),
+                        "fuente": referencia.get("fuente", ""),
+                        "clave": clave,
+                    },
+                )
 
     if aplicadas:
         with db.engine.begin() as conexion:

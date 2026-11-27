@@ -23,8 +23,11 @@ complejos/
 │   ├── __init__.py         # create_app, Flask-Login, blueprints, CLI
 │   ├── models.py           # Material, User, Cotizacion, Cita
 │   ├── migrations.py       # Migración idempotente de SQLite
+│   ├── imagenes.py         # Catálogo de fotos referenciales
+│   ├── validacion.py       # Correo, teléfono con prefijo y URL de imagen
+│   ├── usuarios_prueba.py  # Cuentas demo idempotentes
 │   ├── security.py         # admin_required, solo_registrados, destino_seguro
-│   ├── static/             # css/custom.css, js/{main,calculator,modal-material}.js
+│   ├── static/             # css/custom.css, js/{main,calculator,modal-material,admin-materiales,contacto}.js
 │   ├── templates/          # base, index, materiales, calculadora, contacto, auth, paneles
 │   └── routes/
 │       ├── main_routes.py      # Inicio y catálogo
@@ -52,9 +55,23 @@ python3 iniciar.py
 
 El iniciador crea `.venv`, instala o actualiza las dependencias de `requirements.txt` cuando haga falta y arranca el sitio en `http://127.0.0.1:5000`. Requiere internet la primera vez para descargar dependencias y para cargar los recursos de Tailwind e imágenes. Flask crea las tablas, aplica las migraciones y siembra los materiales al iniciar. Detén el servidor con `Ctrl+C`.
 
+## Credenciales de prueba
+
+Al iniciar la aplicación se crean (o restablecen) dos cuentas demostrativas y se muestran en la parte superior del formulario de `/login`:
+
+| Rol | Correo | Contraseña |
+| --- | --- | --- |
+| Administrador | `admin@demo.ec` | `AdminDemo2026` |
+| Usuario | `usuario@demo.ec` | `UsuarioDemo2026` |
+
+El rol usuario agenda citas y consulta su historial; el rol administrador gestiona materiales, cuentas y solicitudes. La calculadora sigue siendo libre para visitantes.
+
+En `/admin/materiales`, el alta y la edición usan el mismo modal visual del catálogo público: se puede pegar la URL de una foto, su licencia y su fuente, y la vista previa se refleja de inmediato en `/materiales`. En `/contacto`, el teléfono es obligatorio y usa un selector de prefijo por país; se rechazan signos menos, longitudes incorrectas y correos sin formato válido.
+
 ## Cuenta administrativa
 
-No se crea una cuenta administrativa con credenciales predeterminadas. Para crearla en Windows, inicia el asistente y luego ejecuta el comando indicado:
+No se crea una cuenta administrativa de producción con credenciales predeterminadas. Para crearla en Windows, inicia el asistente y luego ejecuta el comando indicado:
+
 
 ```powershell
 py iniciar.py --crear-admin
@@ -74,7 +91,9 @@ Las cuentas de cliente se registran solas en `/registro` y nunca reciben el rol 
 flask --app run.py init-db        # Crea tablas y aplica migraciones
 flask --app run.py seed           # Siembra el catálogo de 12 materiales
 flask --app run.py crear-admin    # Alta de administrador (interactivo)
+flask --app run.py crear-usuarios-prueba  # Restablece las 2 cuentas demo
 ```
+
 
 ## Rutas
 

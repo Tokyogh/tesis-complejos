@@ -61,7 +61,7 @@ revisar("modal-material.js servido", respuesta.status_code == 200, f"-> {respues
 residuos = []
 for pagina in ["/", "/materiales", "/calculadora", "/contacto"]:
     cuerpo = cliente.get(pagina).get_data(as_text=True)
-    for termino in ["Chile", "+56 9", "@polideportivos.cl", "organizacion.cl", "empresa.cl", "Santiago, Chile"]:
+    for termino in ["@polideportivos.cl", "organizacion.cl", "empresa.cl", "Santiago, Chile"]:
         if termino in cuerpo:
             residuos.append(f"{pagina}:{termino}")
 revisar("sin residuos de Chile en el sitio", not residuos, f"-> {residuos}")

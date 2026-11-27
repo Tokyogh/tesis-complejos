@@ -1,76 +1,9 @@
 from flask import Blueprint, render_template, request
 
+from ..imagenes import IMAGENES, IMAGENES_MATERIALES
 from ..models import Material
 
 main_bp = Blueprint("main", __name__)
-
-IMAGENES = {
-    "hero": "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=2000&q=75",
-    "cancha": "https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?auto=format&fit=crop&w=800&q=75",
-}
-
-IMAGENES_MATERIALES = {
-    "terreno_compactacion": {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Excavator_performs_earth_digging.jpg/1280px-Excavator_performs_earth_digging.jpg",
-        "licencia": "Dominio público",
-        "fuente": "Wikimedia Commons",
-    },
-    "hormigon_premezclado": {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/CAMC_concrete_mixer_truck_Xing_Kaima._Spielvogel_2.jpg/1280px-CAMC_concrete_mixer_truck_Xing_Kaima._Spielvogel_2.jpg",
-        "licencia": "CC0",
-        "fuente": "Wikimedia Commons",
-    },
-    "malla_losa": {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/Fer_%C3%A0_b%C3%A9ton_FerraillageReinforcement.jpg/1280px-Fer_%C3%A0_b%C3%A9ton_FerraillageReinforcement.jpg",
-        "licencia": "CC BY-SA 3.0",
-        "fuente": "Wikimedia Commons",
-    },
-    "piso_deportivo": {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Ligget_Hall_Gymnasium_IMG_4556.jpg/1280px-Ligget_Hall_Gymnasium_IMG_4556.jpg",
-        "licencia": "CC BY-SA 4.0",
-        "fuente": "Wikimedia Commons",
-    },
-    "cesped_sintetico": {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Artificial_grass_playground_%E2%80%93_Brezovec_-_Doln%C3%BD_Kub%C3%ADn_01.jpg/1280px-Artificial_grass_playground_%E2%80%93_Brezovec_-_Doln%C3%BD_Kub%C3%ADn_01.jpg",
-        "licencia": "CC BY-SA 4.0",
-        "fuente": "Wikimedia Commons",
-    },
-    "estructura_cubierta": {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Modern_steel_station_roof_of_Zaandam_as_a_space_truss_construction_to_give_maximum_transparancy_to_the_townhall_-_panoramio.jpg/1280px-Modern_steel_station_roof_of_Zaandam_as_a_space_truss_construction_to_give_maximum_transparancy_to_the_townhall_-_panoramio.jpg",
-        "licencia": "CC BY 3.0",
-        "fuente": "Wikimedia Commons",
-    },
-    "portales_estructura": {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Steel_Fabrication_Shop_Columns_and_Beams._Bar-Joist_Roof_Trusses_on_Ground_in_Foreground%2C_9-6-68_%2816843105081%29.jpg/1280px-Steel_Fabrication_Shop_Columns_and_Beams._Bar-Joist_Roof_Trusses_on_Ground_in_Foreground%2C_9-6-68_%2816843105081%29.jpg",
-        "licencia": "Sin restricciones",
-        "fuente": "Wikimedia Commons",
-    },
-    "malla_cerramiento": {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/5/55/Chain-link_fence_2011.jpg",
-        "licencia": "CC BY-SA 3.0",
-        "fuente": "Wikimedia Commons",
-    },
-    "postes_cercamiento": {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/0/09/Metal_Fence_Post%2C_Stemster_Hill_-_geograph.org.uk_-_7071871.jpg",
-        "licencia": "CC BY-SA 2.0",
-        "fuente": "Wikimedia Commons",
-    },
-    "luminaria_led": {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Floodlight_at_M._A._Chidambaram_Stadium%2C_Chennai.jpg/1280px-Floodlight_at_M._A._Chidambaram_Stadium%2C_Chennai.jpg",
-        "licencia": "CC BY-SA 3.0",
-        "fuente": "Wikimedia Commons",
-    },
-    "demarcacion": {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Jacob_Riis_Park_td_%282019-06-04%29_028_-_Basketball_Courts.jpg/1280px-Jacob_Riis_Park_td_%282019-06-04%29_028_-_Basketball_Courts.jpg",
-        "licencia": "CC BY-SA 4.0",
-        "fuente": "Wikimedia Commons",
-    },
-    "tablero_basquetbol": {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/d/db/Basketball_Hoop%2C_Birkenshaw_Bottoms_-_geograph.org.uk_-_5114502.jpg",
-        "licencia": "CC BY-SA 2.0",
-        "fuente": "Wikimedia Commons",
-    },
-}
 
 PROYECTOS = [
     {
@@ -198,9 +131,9 @@ def materiales():
                 "precio_con_merma": material.precio_con_merma,
                 "merma_pct": material.merma_pct,
                 "descripcion": material.descripcion,
-                "imagen": imagen.get("url", ""),
-                "licencia": imagen.get("licencia", ""),
-                "fuente": imagen.get("fuente", ""),
+                "imagen": material.imagen_url or imagen.get("url", ""),
+                "licencia": material.licencia or imagen.get("licencia", ""),
+                "fuente": material.fuente or imagen.get("fuente", ""),
             }
         )
 

@@ -1,5 +1,6 @@
 const fs = require("fs");
 const { JSDOM } = require("jsdom");
+const { htmlCalculadora } = require("./util");
 
 const BASE = "http://127.0.0.1:5000";
 const JS = require("path").join(__dirname, "..", "..", "app", "static", "js") + require("path").sep;
@@ -27,7 +28,7 @@ datos.set("indirectos", "18");
 ].forEach((c) => datos.append("componentes", c));
 
 (async function () {
-    const html = await (await fetch(BASE + "/calculadora", { method: "POST", body: datos })).text();
+    const html = await htmlCalculadora(datos);
     console.log(`HTML con resultados: ${html.length} bytes\n`);
 
     const dom = new JSDOM(html, {
